@@ -1,0 +1,63 @@
+@model EventEase.Models.Venue
+@{
+    ViewData["Title"] = "Add Venue";
+}
+
+<div class="page-header">
+    <div class="page-header-inner">
+        <div>
+            <div class="breadcrumb"><a asp-action="Index">Venues</a><span>/</span><span>Add New</span></div>
+            <h1><i class="fas fa-plus" style="color:var(--primary);margin-right:.5rem"></i>Add New Venue</h1>
+        </div>
+    </div>
+</div>
+
+<div class="content-narrow">
+    <div class="form-card">
+        <form asp-action="Create" method="post">
+            @Html.AntiForgeryToken()
+            <div asp-validation-summary="ModelOnly" class="validation-summary-errors"></div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label asp-for="VenueName" class="form-label">Venue Name <span class="required">*</span></label>
+                    <input asp-for="VenueName" class="form-control" placeholder="e.g. The Grand Ballroom" />
+                    <span asp-validation-for="VenueName" class="field-validation-error"></span>
+                </div>
+                <div class="form-group">
+                    <label asp-for="Capacity" class="form-label">Capacity <span class="required">*</span></label>
+                    <input asp-for="Capacity" class="form-control" type="number" min="1" placeholder="e.g. 500" />
+                    <span asp-validation-for="Capacity" class="field-validation-error"></span>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Location" class="form-label">Location <span class="required">*</span></label>
+                <input asp-for="Location" class="form-control" placeholder="e.g. 123 Main Street, Johannesburg" />
+                <span asp-validation-for="Location" class="field-validation-error"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="ImageUrl" class="form-label">Image URL</label>
+                <input asp-for="ImageUrl" class="form-control" placeholder="https://example.com/image.jpg" />
+                <p class="form-hint"><i class="fas fa-info-circle"></i> Paste a direct link to an image (e.g. from Unsplash).</p>
+                <span asp-validation-for="ImageUrl" class="field-validation-error"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Description" class="form-label">Description</label>
+                <textarea asp-for="Description" class="form-control" rows="4" placeholder="Describe the venue, its features and atmosphere…"></textarea>
+                <span asp-validation-for="Description" class="field-validation-error"></span>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Save Venue</button>
+                <a asp-action="Index" class="btn btn-outline">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

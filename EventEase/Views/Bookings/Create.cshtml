@@ -1,0 +1,97 @@
+@model EventEase.ViewModels.BookingViewModel
+@{
+    ViewData["Title"] = "New Booking";
+}
+
+<div class="page-header">
+    <div class="page-header-inner">
+        <div>
+            <div class="breadcrumb"><a asp-action="Index">Bookings</a><span>/</span><span>New</span></div>
+            <h1><i class="fas fa-plus" style="color:var(--primary);margin-right:.5rem"></i>Create New Booking</h1>
+            <p>Complete the form below to book a venue for an event.</p>
+        </div>
+    </div>
+</div>
+
+<div class="content-narrow">
+    <div class="form-card">
+        <form asp-action="Create" method="post">
+            @Html.AntiForgeryToken()
+            <div asp-validation-summary="ModelOnly" class="validation-summary-errors"></div>
+
+            <h3 style="font-family:var(--font-display);color:var(--primary-dark);font-size:1.1rem;margin-bottom:1.25rem;padding-bottom:.75rem;border-bottom:2px solid var(--primary)">
+                <i class="fas fa-calendar-days" style="color:var(--primary)"></i> Event & Venue
+            </h3>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label asp-for="EventId" class="form-label">Event <span class="required">*</span></label>
+                    <select asp-for="EventId" class="form-control">
+                        <option value="">— Select an event —</option>
+                        @foreach (var ev in (Model.Events ?? Enumerable.Empty<EventEase.Models.Event>()))
+                        {
+                            <option value="@ev.EventId">@ev.EventName (@ev.EventDate.ToString("dd MMM yyyy"))</option>
+                        }
+                    </select>
+                    <span asp-validation-for="EventId" class="field-validation-error"></span>
+                </div>
+                <div class="form-group">
+                    <label asp-for="VenueId" class="form-label">Venue <span class="required">*</span></label>
+                    <select asp-for="VenueId" class="form-control">
+                        <option value="">— Select a venue —</option>
+                        @foreach (var v in (Model.Venues ?? Enumerable.Empty<EventEase.Models.Venue>()))
+                        {
+                            <option value="@v.VenueId">@v.VenueName (Cap: @v.Capacity.ToString("N0"))</option>
+                        }
+                    </select>
+                    <span asp-validation-for="VenueId" class="field-validation-error"></span>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="BookingDate" class="form-label">Booking Date <span class="required">*</span></label>
+                <input asp-for="BookingDate" class="form-control" type="date" />
+                <p class="form-hint"><i class="fas fa-info-circle"></i> The date for which the venue is being booked. Must not conflict with another booking for the same venue.</p>
+                <span asp-validation-for="BookingDate" class="field-validation-error"></span>
+            </div>
+
+            <h3 style="font-family:var(--font-display);color:var(--primary-dark);font-size:1.1rem;margin:1.5rem 0 1.25rem;padding-bottom:.75rem;border-bottom:2px solid var(--primary)">
+                <i class="fas fa-user" style="color:var(--primary)"></i> Customer Details
+            </h3>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label asp-for="CustomerName" class="form-label">Customer Name</label>
+                    <input asp-for="CustomerName" class="form-control" placeholder="Full name" />
+                    <span asp-validation-for="CustomerName" class="field-validation-error"></span>
+                </div>
+                <div class="form-group">
+                    <label asp-for="CustomerPhone" class="form-label">Phone Number</label>
+                    <input asp-for="CustomerPhone" class="form-control" placeholder="+27 xx xxx xxxx" />
+                    <span asp-validation-for="CustomerPhone" class="field-validation-error"></span>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="CustomerEmail" class="form-label">Customer Email</label>
+                <input asp-for="CustomerEmail" class="form-control" type="email" placeholder="customer@email.com" />
+                <span asp-validation-for="CustomerEmail" class="field-validation-error"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Notes" class="form-label">Notes / Special Requests</label>
+                <textarea asp-for="Notes" class="form-control" rows="3" placeholder="Any special requirements or notes…"></textarea>
+                <span asp-validation-for="Notes" class="field-validation-error"></span>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary btn-lg"><i class="fas fa-ticket"></i> Confirm Booking</button>
+                <a asp-action="Index" class="btn btn-outline">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

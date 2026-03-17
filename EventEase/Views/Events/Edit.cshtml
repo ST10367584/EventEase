@@ -1,0 +1,71 @@
+ @model EventEase.Models.Event
+@{
+    ViewData["Title"] = "Edit Event";
+}
+
+<div class="page-header">
+    <div class="page-header-inner">
+        <div>
+            <div class="breadcrumb"><a asp-action="Index">Events</a><span>/</span><a asp-action="Details" asp-route-id="@Model.EventId">@Model.EventName</a><span>/</span><span>Edit</span></div>
+            <h1><i class="fas fa-pen" style="color:var(--primary);margin-right:.5rem"></i>Edit Event</h1>
+        </div>
+    </div>
+</div>
+
+<div class="content-narrow">
+    <div class="form-card">
+        <form asp-action="Edit" method="post">
+            @Html.AntiForgeryToken()
+            <input asp-for="EventId" type="hidden" />
+            <div asp-validation-summary="ModelOnly" class="validation-summary-errors"></div>
+
+            <div class="form-group">
+                <label asp-for="EventName" class="form-label">Event Name <span class="required">*</span></label>
+                <input asp-for="EventName" class="form-control" />
+                <span asp-validation-for="EventName" class="field-validation-error"></span>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label asp-for="EventDate" class="form-label">Start Date <span class="required">*</span></label>
+                    <input asp-for="EventDate" class="form-control" type="date" />
+                    <span asp-validation-for="EventDate" class="field-validation-error"></span>
+                </div>
+                <div class="form-group">
+                    <label asp-for="EndDate" class="form-label">End Date <span class="required">*</span></label>
+                    <input asp-for="EndDate" class="form-control" type="date" />
+                    <span asp-validation-for="EndDate" class="field-validation-error"></span>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="VenueId" class="form-label">Venue</label>
+                <select asp-for="VenueId" class="form-control" asp-items="ViewBag.Venues">
+                    <option value="">— No venue assigned —</option>
+                </select>
+                <span asp-validation-for="VenueId" class="field-validation-error"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="ImageUrl" class="form-label">Image URL</label>
+                <input asp-for="ImageUrl" class="form-control" />
+                <span asp-validation-for="ImageUrl" class="field-validation-error"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Description" class="form-label">Description</label>
+                <textarea asp-for="Description" class="form-control" rows="4"></textarea>
+                <span asp-validation-for="Description" class="field-validation-error"></span>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Update Event</button>
+                <a asp-action="Details" asp-route-id="@Model.EventId" class="btn btn-outline">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

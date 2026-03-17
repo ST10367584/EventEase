@@ -1,0 +1,95 @@
+@model IEnumerable<EventEase.Models.Venue>
+@{
+    ViewData["Title"] = "Venues";
+    var isAdmin = User.IsInRole("Admin");
+}
+
+<div class="page-header">
+    <div class="page-header-inner">
+        <div>
+            <h1><i class="fas fa-building" style="color:var(--primary);margin-right:.5rem"></i>Venues</h1>
+            <p>Browse all available event venues</p>
+        </div>
+        @if (isAdmin)
+        {
+            <a asp-action="Create" class="btn btn-primary"><i class="fas fa-plus"></i> Add Venue</a>
+        }
+    </div>
+</div>
+
+<div class="content-area">
+    <!-- Filter Bar -->
+    <form method="get" class="filter-bar">
+        <div class="filter-group" style="flex:2">
+            <label class="filter-label">Search</label>
+            <input type="text" name="search" value="@ViewBag.Search" class="form-control" placeholder="Name or location…" />
+        </div>
+        <div class="filter-group">
+            <label class="filter-label">Min. Capacity</label>
+            <input type="number" name="minCapacity" value="@ViewBag.MinCapacity" class="form-control" placeholder="e.g. 100" min="1" />
+        </div>
+        <div class="filter-group" style="flex:0;min-width:auto">
+            <label class="filter-label">&nbsp;</label>
+            <button type="submit" class="btn btn-secondary"><i class="fas fa-search"></i> Filter</button>
+        </div>
+        @if (ViewBag.Search != null || ViewBag.MinCapacity != null)
+        {
+            <div class="filter-group" style="flex:0;min-width:auto">
+                <label class="filter-label">&nbsp;</label>
+                <a asp-action="Index" class="btn btn-outline"><i class="fas fa-xmark"></i> Clear</a>
+            </div>
+        }
+    </form>
+
+    @if (Model.Any())
+    {
+        <div class="cards-grid">
+            @foreach (var venue in Model)
+            {
+                <article class="card">
+                    <div class="card-img-wrap">
+                        @if (!string.IsNullOrEmpty(venue.ImageUrl))
+                        {
+                            <img src="@venue.ImageUrl" alt="@venue.VenueName" loading="lazy" />
+                        }
+                        else
+                        {
+                            <div class="img-placeholder">
+                                <i class="fas fa-building"></i>
+                                <span>No Image</span>
+                            </div>
+                        }
+                    </div>
+                    <div class="card-body">
+                        <h3 class="card-title">@venue.VenueName</h3>
+                        <p class="card-meta"><i class="fas fa-location-dot"></i> <span>@venue.Location</span></p>
+                        <p class="card-meta"><i class="fas fa-users"></i> <span>Capacity: @venue.Capacity.ToString("N0")</span></p>
+                        <p class="card-desc">@(venue.Description?.Length > 90 ? venue.Description[..90] + "…" : venue.Description ?? "No description.")</p>
+                        <div class="card-footer-row">
+                            <div class="actions-cell">
+                                <a asp-action="Details" asp-route-id="@venue.VenueId" class="btn btn-outline btn-sm"><i class="fas fa-eye"></i> View</a>
+                                @if (isAdmin)
+                                {
+                                    <a asp-action="Edit" asp-route-id="@venue.VenueId" class="btn btn-secondary btn-sm"><i class="fas fa-pen"></i></a>
+                                    <a asp-action="Delete" asp-route-id="@venue.VenueId" class="btn btn-danger btn-sm"><i class="fas fa-trash"></i></a>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </article>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="empty-state">
+            <i class="fas fa-building"></i>
+            <h3>No venues found</h3>
+            <p>@(ViewBag.Search != null ? "Try adjusting your search." : "No venues have been added yet.")</p>
+            @if (isAdmin)
+            {
+                <div class="mt-2"><a asp-action="Create" class="btn btn-primary"><i class="fas fa-plus"></i> Add Venue</a></div>
+            }
+        </div>
+    }
+</div>

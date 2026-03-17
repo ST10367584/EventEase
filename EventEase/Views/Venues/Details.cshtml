@@ -1,0 +1,144 @@
+@model EventEase.Models.Venue
+@{
+    ViewData["Title"] = Model.VenueName;
+    var isAdmin = User.IsInRole("Admin");
+}
+
+<div class="page-header">
+    <div class="page-header-inner">
+        <div>
+            <div class="breadcrumb">
+                <a asp-action="Index">Venues</a>
+                <span>/</span>
+                <span>@Model.VenueName</span>
+            </div>
+            <h1>@Model.VenueName</h1>
+            <p><i class="fas fa-location-dot"></i> @Model.Location</p>
+        </div>
+        @if (isAdmin)
+        {
+            <div style="display:flex;gap:.75rem">
+                <a asp-action="Edit" asp-route-id="@Model.VenueId" class="btn btn-primary"><i class="fas fa-pen"></i> Edit</a>
+                <a asp-action="Delete" asp-route-id="@Model.VenueId" class="btn btn-danger"><i class="fas fa-trash"></i> Delete</a>
+            </div>
+        }
+    </div>
+</div>
+
+<div class="content-area">
+    <div class="detail-grid">
+        <!-- Main Info -->
+        <div>
+            @if (!string.IsNullOrEmpty(Model.ImageUrl))
+            {
+                <div style="border-radius:var(--radius-lg);overflow:hidden;margin-bottom:1.5rem;box-shadow:var(--shadow-md)">
+                    <img src="@Model.ImageUrl" alt="@Model.VenueName" style="width:100%;height:280px;object-fit:cover" />
+                </div>
+            }
+
+            <div class="detail-card">
+                <div class="detail-card-header">
+                    <i class="fas fa-info-circle"></i>
+                    <h3>Venue Details</h3>
+                </div>
+                <div class="detail-card-body">
+                    <div class="detail-row">
+                        <span class="detail-key">Venue ID</span>
+                        <span class="detail-val">#@Model.VenueId</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-key">Name</span>
+                        <span class="detail-val">@Model.VenueName</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-key">Location</span>
+                        <span class="detail-val">@Model.Location</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-key">Capacity</span>
+                        <span class="detail-val"><strong class="text-navy">@Model.Capacity.ToString("N0")</strong> guests</span>
+                    </div>
+                    @if (!string.IsNullOrEmpty(Model.Description))
+                    {
+                        <div class="detail-row" style="flex-direction:column;align-items:flex-start;gap:.5rem">
+                            <span class="detail-key">Description</span>
+                            <span class="detail-val" style="text-align:left">@Model.Description</span>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- Events at this venue -->
+        <div>
+            <div class="detail-card">
+                <div class="detail-card-header">
+                    <i class="fas fa-calendar-days"></i>
+                    <h3>Events at This Venue (@Model.Events.Count)</h3>
+                </div>
+                <div class="detail-card-body" style="padding:0">
+                    @if (Model.Events.Any())
+                    {
+                        @foreach (var ev in Model.Events.OrderBy(e => e.EventDate))
+                        {
+                            <div style="padding:1rem 1.5rem;border-bottom:1px solid var(--gray-100);display:flex;justify-content:space-between;align-items:center">
+                                <div>
+                                    <div style="font-weight:600;color:var(--primary-dark);font-size:.9rem">@ev.EventName</div>
+                                    <div style="font-size:.78rem;color:var(--gray-600);margin-top:.2rem">
+                                        <i class="fas fa-calendar" style="color:var(--primary)"></i>
+                                        @ev.EventDate.ToString("dd MMM yyyy")
+                                    </div>
+                                </div>
+                                <a asp-controller="Events" asp-action="Details" asp-route-id="@ev.EventId" class="btn btn-outline btn-sm">View</a>
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <div style="padding:2rem;text-align:center;color:var(--gray-600)">
+                            <i class="fas fa-calendar-xmark" style="font-size:1.5rem;margin-bottom:.5rem;color:var(--gray-400)"></i>
+                            <p>No events assigned yet.</p>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <!-- Bookings -->
+            <div class="detail-card mt-2">
+                <div class="detail-card-header">
+                    <i class="fas fa-ticket"></i>
+                    <h3>Bookings (@Model.Bookings.Count)</h3>
+                </div>
+                <div class="detail-card-body" style="padding:0">
+                    @if (Model.Bookings.Any())
+                    {
+                        @foreach (var b in Model.Bookings.OrderByDescending(b => b.BookingDate).Take(5))
+                        {
+                            <div style="padding:0.875rem 1.5rem;border-bottom:1px solid var(--gray-100);display:flex;justify-content:space-between;align-items:center">
+                                <div>
+                                    <span class="badge-ref">@b.BookingReference</span>
+                                    <div style="font-size:.78rem;color:var(--gray-600);margin-top:.3rem">@b.BookingDate.ToString("dd MMM yyyy") · @(b.Event?.EventName ?? "Event")</div>
+                                </div>
+                                @if (User.IsInRole("Admin") || User.IsInRole("BookingSpecialist"))
+                                {
+                                    <a asp-controller="Bookings" asp-action="Details" asp-route-id="@b.BookingId" class="btn btn-outline btn-sm">View</a>
+                                }
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <div style="padding:2rem;text-align:center;color:var(--gray-600)">
+                            <i class="fas fa-ticket" style="font-size:1.5rem;margin-bottom:.5rem;color:var(--gray-400)"></i>
+                            <p>No bookings yet.</p>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div style="margin-top:1.5rem">
+        <a asp-action="Index" class="btn btn-outline"><i class="fas fa-arrow-left"></i> Back to Venues</a>
+    </div>
+</div>

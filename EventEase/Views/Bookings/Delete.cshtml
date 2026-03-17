@@ -1,0 +1,40 @@
+ @model EventEase.Models.Booking
+@{
+    ViewData["Title"] = "Delete Booking";
+}
+
+<div class="page-header">
+    <div class="page-header-inner">
+        <div>
+            <div class="breadcrumb"><a asp-action="Index">Bookings</a><span>/</span><span>Delete</span></div>
+            <h1><i class="fas fa-trash" style="color:var(--error);margin-right:.5rem"></i>Delete Booking</h1>
+        </div>
+    </div>
+</div>
+
+<div class="content-narrow">
+    <div class="delete-confirm">
+        <i class="fas fa-triangle-exclamation"></i>
+        <div>
+            <h4>Confirm Deletion</h4>
+            <p>You are about to permanently delete booking <strong>@Model.BookingReference</strong>. This action cannot be undone.</p>
+        </div>
+    </div>
+
+    <div class="form-card">
+        <div class="detail-row"><span class="detail-key">Reference</span><span class="detail-val"><span class="badge-ref">@Model.BookingReference</span></span></div>
+        <div class="detail-row"><span class="detail-key">Event</span><span class="detail-val">@(Model.Event?.EventName ?? "—")</span></div>
+        <div class="detail-row"><span class="detail-key">Venue</span><span class="detail-val">@(Model.Venue?.VenueName ?? "—")</span></div>
+        <div class="detail-row"><span class="detail-key">Customer</span><span class="detail-val">@(Model.CustomerName ?? "—")</span></div>
+        <div class="detail-row"><span class="detail-key">Date</span><span class="detail-val">@Model.BookingDate.ToString("dd MMM yyyy")</span></div>
+
+        <div class="form-actions">
+            <form asp-action="Delete" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="id" value="@Model.BookingId" />
+                <button type="submit" class="btn btn-danger"><i class="fas fa-trash"></i> Yes, Delete Booking</button>
+            </form>
+            <a asp-action="Index" class="btn btn-outline">Cancel</a>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] – EventEase</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <style>
+        /* Sidebar layout styles */
+        body {
+            display: flex;
+            min-height: 100vh;
+            font-family: 'DM Sans', sans-serif;
+            margin: 0;
+        }
+
+        nav.sidebar {
+            width: 250px;
+            background-color: #1f2937; /* dark gray/nav color */
+            color: #fff;
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            top: 0;
+            bottom: 0;
+            left: 0;
+            padding: 1rem;
+        }
+
+            nav.sidebar .brand {
+                font-size: 1.5rem;
+                margin-bottom: 2rem;
+                display: flex;
+                align-items: center;
+                gap: 0.5rem;
+            }
+
+            nav.sidebar a.nav-link,
+            nav.sidebar a.btn-login {
+                display: flex;
+                align-items: center;
+                gap: 0.5rem;
+                padding: 0.75rem 1rem;
+                color: #fff;
+                text-decoration: none;
+                border-radius: 4px;
+                margin-bottom: 0.5rem;
+                transition: background 0.2s;
+            }
+
+                nav.sidebar a.nav-link:hover,
+                nav.sidebar a.btn-login:hover {
+                    background-color: #374151;
+                }
+
+            nav.sidebar .nav-user-menu {
+                margin-top: auto;
+            }
+
+        main {
+            margin-left: 250px;
+            padding: 2rem;
+            flex: 1;
+            background-color: #f9fafb;
+            min-height: 100vh;
+        }
+
+        .alert-banner {
+            padding: 1rem;
+            margin-bottom: 1rem;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+        }
+
+        .alert-success {
+            background-color: #d1fae5;
+            color: #065f46;
+        }
+
+        .alert-error {
+            background-color: #fee2e2;
+            color: #991b1b;
+        }
+
+        footer.site-footer {
+            margin-left: 250px;
+            background-color: #1f2937;
+            color: #fff;
+            padding: 2rem;
+        }
+
+            footer.site-footer a {
+                color: #fff;
+                text-decoration: none;
+            }
+
+            footer.site-footer .footer-container {
+                display: flex;
+                justify-content: space-between;
+                flex-wrap: wrap;
+            }
+
+            footer.site-footer .footer-bottom {
+                text-align: center;
+                margin-top: 1rem;
+                font-size: 0.9rem;
+            }
+    </style>
+</head>
+<body>
+    <nav class="sidebar">
+        <div class="brand">
+            <span class="brand-icon"><i class="fas fa-calendar-star"></i></span>
+            <span>Event<strong>Ease</strong></span>
+        </div>
+
+        <a asp-controller="Home" asp-action="Index" class="nav-link">Home</a>
+        <a asp-controller="Events" asp-action="Index" class="nav-link">Events</a>
+        <a asp-controller="Venues" asp-action="Index" class="nav-link">Venues</a>
+
+        @if (User.Identity?.IsAuthenticated == true)
+        {
+            <a asp-controller="Bookings" asp-action="Index" class="nav-link">Bookings</a>
+            <a asp-controller="Home" asp-action="Dashboard" class="nav-link">Dashboard</a>
+
+            <div class="nav-user-menu">
+                <button class="user-btn" id="userMenuBtn">
+                    <i class="fas fa-user-circle"></i>
+                    <span>@(User.FindFirst("FullName")?.Value ?? User.Identity.Name)</span>
+                    <i class="fas fa-chevron-down"></i>
+                </button>
+                <div class="user-dropdown" id="userDropdown">
+                    <div class="dropdown-role">
+                        <i class="fas fa-shield-halved"></i>
+                        @User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value
+                    </div>
+                    <form asp-controller="Account" asp-action="Logout" method="post">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="dropdown-item logout-btn">
+                            <i class="fas fa-right-from-bracket"></i> Sign Out
+                        </button>
+                    </form>
+                </div>
+            </div>
+        }
+        else
+        {
+            <a asp-controller="Account" asp-action="Login" class="btn-login">
+                <i class="fas fa-lock"></i> Staff Login
+            </a>
+        }
+    </nav>
+
+    <main>
+        @if (TempData["Success"] != null)
+        {
+            <div class="alert-banner alert-success" id="alertBanner">
+                <i class="fas fa-circle-check"></i>
+                <span>@TempData["Success"]</span>
+                <button onclick="this.parentElement.remove()"><i class="fas fa-xmark"></i></button>
+            </div>
+        }
+        @if (TempData["Error"] != null)
+        {
+            <div class="alert-banner alert-error" id="alertBanner">
+                <i class="fas fa-triangle-exclamation"></i>
+                <span>@TempData["Error"]</span>
+                <button onclick="this.parentElement.remove()"><i class="fas fa-xmark"></i></button>
+            </div>
+        }
+
+        @RenderBody()
+    </main>
+
+    <footer class="site-footer">
+        <div class="footer-container">
+            <div class="footer-brand">
+                <span class="brand-icon"><i class="fas fa-calendar-star"></i></span>
+                <span class="brand-text">Event<strong>Ease</strong></span>
+                <p>flawless event management, beautifully orchestrated.</p>
+            </div>
+            <div class="footer-links">
+                <h4>Navigation</h4>
+                <a asp-controller="Home" asp-action="Index">Home</a>
+                <a asp-controller="Events" asp-action="Index">Events</a>
+                <a asp-controller="Venues" asp-action="Index">Venues</a>
+            </div>
+            <div class="footer-contact">
+                <h4>Contact</h4>
+                <p><i class="fas fa-envelope"></i> infomax@eventease.co.za</p>
+                <p><i class="fas fa-phone"></i> +27 76 778 9300  </p>
+                <p><i class="fas fa-location-dot"></i> Johannesburg, South Africa</p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; @DateTime.Now.Year EventEase. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

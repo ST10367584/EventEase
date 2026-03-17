@@ -1,0 +1,88 @@
+ @model EventEase.ViewModels.BookingViewModel
+@{
+    ViewData["Title"] = "Edit Booking";
+}
+
+<div class="page-header">
+    <div class="page-header-inner">
+        <div>
+            <div class="breadcrumb"><a asp-action="Index">Bookings</a><span>/</span><span>Edit</span></div>
+            <h1><i class="fas fa-pen" style="color:var(--primary);margin-right:.5rem"></i>Edit Booking</h1>
+        </div>
+    </div>
+</div>
+
+<div class="content-narrow">
+    <div class="form-card">
+        <form asp-action="Edit" asp-route-id="@Model.BookingId" method="post">
+            @Html.AntiForgeryToken()
+            <input asp-for="BookingId" type="hidden" />
+            <div asp-validation-summary="ModelOnly" class="validation-summary-errors"></div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label asp-for="EventId" class="form-label">Event <span class="required">*</span></label>
+                    <select asp-for="EventId" class="form-control">
+                        <option value="">— Select an event —</option>
+                        @foreach (var ev in (Model.Events ?? Enumerable.Empty<EventEase.Models.Event>()))
+                        {
+                            <option value="@ev.EventId" selected="@(ev.EventId == Model.EventId)">@ev.EventName (@ev.EventDate.ToString("dd MMM yyyy"))</option>
+                        }
+                    </select>
+                    <span asp-validation-for="EventId" class="field-validation-error"></span>
+                </div>
+                <div class="form-group">
+                    <label asp-for="VenueId" class="form-label">Venue <span class="required">*</span></label>
+                    <select asp-for="VenueId" class="form-control">
+                        <option value="">— Select a venue —</option>
+                        @foreach (var v in (Model.Venues ?? Enumerable.Empty<EventEase.Models.Venue>()))
+                        {
+                            <option value="@v.VenueId" selected="@(v.VenueId == Model.VenueId)">@v.VenueName</option>
+                        }
+                    </select>
+                    <span asp-validation-for="VenueId" class="field-validation-error"></span>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="BookingDate" class="form-label">Booking Date <span class="required">*</span></label>
+                <input asp-for="BookingDate" class="form-control" type="date" />
+                <span asp-validation-for="BookingDate" class="field-validation-error"></span>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label asp-for="CustomerName" class="form-label">Customer Name</label>
+                    <input asp-for="CustomerName" class="form-control" />
+                    <span asp-validation-for="CustomerName" class="field-validation-error"></span>
+                </div>
+                <div class="form-group">
+                    <label asp-for="CustomerPhone" class="form-label">Phone</label>
+                    <input asp-for="CustomerPhone" class="form-control" />
+                    <span asp-validation-for="CustomerPhone" class="field-validation-error"></span>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="CustomerEmail" class="form-label">Email</label>
+                <input asp-for="CustomerEmail" class="form-control" type="email" />
+                <span asp-validation-for="CustomerEmail" class="field-validation-error"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Notes" class="form-label">Notes</label>
+                <textarea asp-for="Notes" class="form-control" rows="3"></textarea>
+                <span asp-validation-for="Notes" class="field-validation-error"></span>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Update Booking</button>
+                <a asp-action="Index" class="btn btn-outline">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,113 @@
+ @model EventEase.Models.Booking
+@{
+    ViewData["Title"] = "Booking " + Model.BookingReference;
+    var isAdmin = User.IsInRole("Admin");
+}
+
+<div class="page-header">
+    <div class="page-header-inner">
+        <div>
+            <div class="breadcrumb"><a asp-action="Index">Bookings</a><span>/</span><span>@Model.BookingReference</span></div>
+            <h1><i class="fas fa-ticket" style="color:var(--primary);margin-right:.5rem"></i>Booking Details</h1>
+            <p><span class="badge-ref">@Model.BookingReference</span></p>
+        </div>
+        <div style="display:flex;gap:.75rem">
+            <a asp-action="Edit" asp-route-id="@Model.BookingId" class="btn btn-primary"><i class="fas fa-pen"></i> Edit</a>
+            @if (isAdmin)
+            {
+                <a asp-action="Delete" asp-route-id="@Model.BookingId" class="btn btn-danger"><i class="fas fa-trash"></i></a>
+            }
+        </div>
+    </div>
+</div>
+
+<div class="content-area">
+    <div class="detail-grid">
+        <div class="detail-card">
+            <div class="detail-card-header">
+                <i class="fas fa-ticket"></i>
+                <h3>Booking Information</h3>
+            </div>
+            <div class="detail-card-body">
+                <div class="detail-row">
+                    <span class="detail-key">Reference</span>
+                    <span class="detail-val"><span class="badge-ref">@Model.BookingReference</span></span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-key">Booking ID</span>
+                    <span class="detail-val">#@Model.BookingId</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-key">Booking Date</span>
+                    <span class="detail-val">@Model.BookingDate.ToString("dd MMMM yyyy")</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-key">Event</span>
+                    <span class="detail-val">
+                        @if (Model.Event != null)
+                        {
+                            <a asp-controller="Events" asp-action="Details" asp-route-id="@Model.EventId">@Model.Event.EventName</a>
+                            <div style="font-size:.78rem;color:var(--gray-600);margin-top:.15rem">@Model.Event.EventDate.ToString("dd MMM yyyy")</div>
+                        }
+                        else { <span>—</span> }
+                    </span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-key">Venue</span>
+                    <span class="detail-val">
+                        @if (Model.Venue != null)
+                        {
+                            <a asp-controller="Venues" asp-action="Details" asp-route-id="@Model.VenueId">@Model.Venue.VenueName</a>
+                            <div style="font-size:.78rem;color:var(--gray-600);margin-top:.15rem">@Model.Venue.Location</div>
+                        }
+                        else { <span>—</span> }
+                    </span>
+                </div>
+                @if (!string.IsNullOrEmpty(Model.Notes))
+                {
+                    <div class="detail-row" style="flex-direction:column;align-items:flex-start;gap:.5rem">
+                        <span class="detail-key">Notes</span>
+                        <span class="detail-val" style="text-align:left">@Model.Notes</span>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <div class="detail-card">
+            <div class="detail-card-header">
+                <i class="fas fa-user"></i>
+                <h3>Customer Details</h3>
+            </div>
+            <div class="detail-card-body">
+                <div class="detail-row">
+                    <span class="detail-key">Name</span>
+                    <span class="detail-val">@(Model.CustomerName ?? "—")</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-key">Email</span>
+                    <span class="detail-val">
+                        @if (!string.IsNullOrEmpty(Model.CustomerEmail))
+                        {
+                            <a href="mailto:@Model.CustomerEmail">@Model.CustomerEmail</a>
+                        }
+                        else { <span>—</span> }
+                    </span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-key">Phone</span>
+                    <span class="detail-val">
+                        @if (!string.IsNullOrEmpty(Model.CustomerPhone))
+                        {
+                            <a href="tel:@Model.CustomerPhone">@Model.CustomerPhone</a>
+                        }
+                        else { <span>—</span> }
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div style="margin-top:1.5rem">
+        <a asp-action="Index" class="btn btn-outline"><i class="fas fa-arrow-left"></i> Back to Bookings</a>
+    </div>
+</div>
